@@ -1,0 +1,291 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generative Chat App</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    >
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+    >
+    <style>
+      :root {
+        --app-bg: linear-gradient(145deg, #f8fbff 0%, #eef2f7 100%);
+        --bubble-user: #dbeafe;
+        --bubble-bot: #f8fafc;
+        --surface: #ffffff;
+      }
+
+      body {
+        min-height: 100vh;
+        background: var(--app-bg);
+      }
+
+      .chat-shell {
+        height: 100vh;
+        padding: 1rem 0;
+      }
+
+      .chat-card {
+        height: calc(100vh - 2rem);
+        display: flex;
+        flex-direction: column;
+        border: 0;
+        border-radius: 1rem;
+        overflow: hidden;
+      }
+
+      .chat-header {
+        background: linear-gradient(90deg, #0d6efd 0%, #0a58ca 100%);
+        color: #fff;
+      }
+
+      .chat-box {
+        background: var(--surface);
+        overflow-y: auto;
+        padding: 1rem;
+      }
+
+      .chat-message {
+        display: flex;
+        margin-bottom: 0.75rem;
+      }
+
+      .chat-message.user-msg {
+        justify-content: flex-end;
+      }
+
+      .chat-message.bot-msg {
+        justify-content: flex-start;
+      }
+
+      .bubble {
+        max-width: min(85%, 700px);
+        border-radius: 0.9rem;
+        padding: 0.75rem 0.9rem;
+        box-shadow: 0 0.25rem 0.75rem rgba(17, 24, 39, 0.08);
+      }
+
+      .user-card {
+        background: var(--bubble-user);
+        border-top-right-radius: 0.25rem;
+      }
+
+      .bot-card {
+        background: var(--bubble-bot);
+        border-top-left-radius: 0.25rem;
+      }
+
+      .label-pill {
+        font-size: 0.7rem;
+        letter-spacing: 0.03em;
+      }
+
+      .chat-text {
+        margin: 0.35rem 0 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .chat-composer {
+        background: var(--surface);
+        border-top: 1px solid #e9ecef;
+      }
+
+      .mic-btn {
+        width: 42px;
+        height: 42px;
+      }
+
+      #statusText {
+        min-height: 1.2rem;
+      }
+
+      @media (max-width: 768px) {
+        .chat-shell {
+          padding: 0;
+        }
+
+        .chat-card {
+          height: 100vh;
+          border-radius: 0;
+        }
+
+        .bubble {
+          max-width: 95%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container chat-shell">
+      <section class="card shadow chat-card">
+        <header class="chat-header p-3">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              <h1 class="h4 mb-0">Generative Chat Application</h1>
+              <small class="text-white-50">Ask in one language, answer in another</small>
+            </div>
+            <a href="{{ url_for('clear_chat') }}" class="btn btn-sm btn-light">
+              <i class="bi bi-trash3 me-1"></i>Clear Chat
+            </a>
+          </div>
+        </header>
+
+        <div class="chat-box flex-grow-1" id="chatBox">
+          {% if chats %}
+            {% for chat in chats %}
+              <div class="chat-message user-msg">
+                <article class="bubble user-card">
+                  <span class="badge text-bg-primary label-pill">You</span>
+                  <p class="chat-text">{{ chat.question }}</p>
+                </article>
+              </div>
+              <div class="chat-message bot-msg">
+                <article class="bubble bot-card">
+                  <div class="d-flex align-items-start justify-content-between gap-2">
+                    <div>
+                      <span class="badge text-bg-success label-pill">Bot</span>
+                      <p class="chat-text">{{ chat.answer }}</p>
+                    </div>
+                    <button
+                      type="button"
+                      class="btn btn-success btn-sm rounded-circle"
+                      title="Play response audio"
+                      onclick="playAudio('{{ chat.audio_url }}')"
+                    >
+                      <i class="bi bi-play-fill"></i>
+                    </button>
+                  </div>
+                </article>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="h-100 d-flex align-items-center justify-content-center text-secondary">
+              <div class="text-center">
+                <i class="bi bi-chat-dots fs-2"></i>
+                <p class="mt-2 mb-0">No messages yet. Start the conversation below.</p>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        <footer class="chat-composer p-3">
+          <form method="POST" id="chatForm">
+            <div class="row g-2 align-items-center">
+              <div class="col-12 col-lg">
+                <div class="input-group">
+                  <input
+                    type="text"
+                    name="question"
+                    id="question"
+                    class="form-control"
+                    placeholder="Type your question..."
+                    required
+                  >
+                  <button
+                    type="button"
+                    id="micButton"
+                    class="btn btn-outline-success mic-btn"
+                    onclick="startRecording()"
+                    title="Record voice question"
+                  >
+                    <i class="bi bi-mic-fill"></i>
+                  </button>
+                </div>
+                <small id="statusText" class="form-text text-muted">Ask me anything.</small>
+              </div>
+
+              <div class="col-6 col-lg-2">
+                <select name="source" class="form-select" aria-label="Input language">
+                  <option value="en" selected>English</option>
+                  <option value="es">Spanish</option>
+                  <option value="fr">French</option>
+                  <option value="hi">Hindi</option>
+                  <option value="ar">Arabic</option>
+                  <option value="nl">Dutch</option>
+                  <option value="zh-CN">Chinese</option>
+                  <option value="ta">Tamil</option>
+                </select>
+              </div>
+
+              <div class="col-6 col-lg-2">
+                <select name="dest" class="form-select" aria-label="Output language">
+                  <option value="en" selected>English</option>
+                  <option value="es">Spanish</option>
+                  <option value="fr">French</option>
+                  <option value="hi">Hindi</option>
+                  <option value="ar">Arabic</option>
+                  <option value="nl">Dutch</option>
+                  <option value="zh-CN">Chinese</option>
+                  <option value="ta">Tamil</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-lg-auto">
+                <button type="submit" class="btn btn-primary w-100 px-4">Ask</button>
+              </div>
+            </div>
+          </form>
+        </footer>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const questionInput = document.getElementById("question");
+      const statusText = document.getElementById("statusText");
+      const micButton = document.getElementById("micButton");
+      const chatBox = document.getElementById("chatBox");
+      let activeAudio;
+
+      function setStatus(text, isError = false) {
+        statusText.textContent = text;
+        statusText.classList.toggle("text-danger", isError);
+        statusText.classList.toggle("text-muted", !isError);
+      }
+
+      function startRecording() {
+        setStatus("Listening...");
+        micButton.disabled = true;
+        micButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+
+        const sourceLanguage = document.querySelector('select[name="source"]').value;
+
+        fetch(`/start_recording?source=${sourceLanguage}`, { method: "POST" })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.status === "success") {
+              questionInput.value = data.transcription || "";
+              setStatus("Voice captured. Review and submit.");
+            } else {
+              setStatus(`Error: ${data.message}`, true);
+            }
+          })
+          .catch((err) => {
+            setStatus(`Error: ${err.message}`, true);
+          })
+          .finally(() => {
+            micButton.disabled = false;
+            micButton.innerHTML = '<i class="bi bi-mic-fill"></i>';
+          });
+      }
+
+      function playAudio(src) {
+        if (activeAudio) {
+          activeAudio.pause();
+        }
+        activeAudio = new Audio(src);
+        activeAudio.play().catch((err) => {
+          setStatus(`Audio playback failed: ${err.message}`, true);
+        });
+      }
+
+      chatBox.scrollTop = chatBox.scrollHeight;
+    </script>
+  </body>
+</html>

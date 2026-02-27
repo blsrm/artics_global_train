@@ -1,0 +1,22 @@
+
+# data.yaml — absolute paths version
+
+# Classes
+nc: 11
+names:
+  - helmet
+  - gloves
+  - vest
+  - boots
+  - goggles
+  - none
+  - Person
+  - no_helmet
+  - no_goggle
+  - no_gloves
+  - no_boots
+
+# Absolute paths (do NOT include 'path:' when using absolutes)
+train: D:/Users/u_2805566/Desktop/tasks/task4-multiclassDetection-realtime/newppe model/construction-ppe/images/train
+val:   D:/Users/u_2805566/Desktop/tasks/task4-multiclassDetection-realtime/newppe model/construction-ppe/images/val
+test:  D:/Users/u_2805566/Desktop/tasks/task4-multiclassDetection-realtime/newppe model/construction-ppe/images/test

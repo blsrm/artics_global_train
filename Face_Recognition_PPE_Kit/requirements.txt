@@ -1,0 +1,18 @@
+
+# -------- Core numerical & vision --------
+numpy>=1.23,<2.0
+opencv-python>=4.8.0
+
+# -------- Ultralytics YOLO v8 (tracking uses ByteTrack) --------
+ultralytics>=8.0.196
+# Ultralytics relies on PyTorch, but we install torch/torchvision separately (see notes below)
+
+# -------- Face Recognition (requires dlib) --------
+# Pin dlib to a widely compatible version; if it fails, try removing the pin or using conda for dlib
+dlib==19.24.4
+face_recognition==1.3.0
+Pillow>=9.0.0
+
+# -------- Optional quality-of-life --------
+# psutil helps Ultralytics gather system info; not mandatory
+psutil>=5.9.0

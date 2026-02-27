@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance App</title>
+</head>
+<body>
+    <h1>Attendance App</h1>
+
+    <!-- Add Employee Form -->
+    <h2>Add Employee</h2>
+    <form action="/add" method="post" enctype="multipart/form-data">
+        <label>Name:</label>
+        <input type="text" name="name" required>
+        <label>Image:</label>
+        <input type="file" name="image" accept="image/*" required>
+        <button type="submit">Add</button>
+    </form>
+
+    <!-- Mark Attendance via Upload -->
+    <h2>Mark Attendance (Upload)</h2>
+    <form action="/mark" method="post" enctype="multipart/form-data">
+        <label>Image:</label>
+        <input type="file" name="image" accept="image/*" required>
+        <button type="submit">Mark Attendance</button>
+    </form>
+
+    <!-- Mark Attendance via Webcam -->
+    <h2>Mark Attendance (Webcam)</h2>
+    <form action="/mark_webcam" method="get">
+        <button type="submit">Capture from Webcam</button>
+    </form>
+
+    <!-- Search Employee -->
+    <h2>Search Employee</h2>
+    <form action="/search" method="get">
+        <input type="text" name="query" placeholder="Enter name or ID">
+        <button type="submit">Search</button>
+    </form>
+
+    <!-- Registered Employees -->
+    <h2>Registered Employees</h2>
+    <ul>
+        {% for emp in employees %}
+            <li>
+                {{ emp.name }} (ID: {{ emp.id }})
+                <form action="/delete/{{ emp.id }}" method="post" style="display:inline;">
+                    <button type="submit">Delete</button>
+                </form>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <!-- Show messages -->
+    {% if message %}
+        <p><strong>{{ message }}</strong></p>
+    {% endif %}
+</body>
+</html>

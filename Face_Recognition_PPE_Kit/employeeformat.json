@@ -1,0 +1,18 @@
+{
+        "E001": {
+        "name": "Virat",
+        "department": "Vision AI"
+    },
+        "E002": {
+        "name": "Rohit",
+        "department": "Vision AI"
+    },
+        "E003": {
+        "name": "Mahindra",
+        "department": "Vision AI"
+    },
+        "E004": {
+        "name": "Muruguvel",
+        "department": "Vision AI"
+    }
+}        

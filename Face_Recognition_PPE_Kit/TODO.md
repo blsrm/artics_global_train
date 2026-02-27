@@ -1,0 +1,1 @@
+- [x] Add import face_recognition to faceppe_unified.py
